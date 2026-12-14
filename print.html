@@ -202,6 +202,29 @@
         .type-issue4 .timeline-content { border-top-color: #fd7e14; }
         .type-issue4 .badge { background-color: #fd7e14; }
 
+        .update-note { font-size: 0.9em; color: #6c757d; }
+
+        /* 預定（尚未發生）事項：虛線框，與已完成事項區隔（用 border 不用 outline，匯出 JPG 才畫得出來） */
+        .is-planned .timeline-dot { border-style: dashed; }
+        .is-planned .timeline-content {
+            background: #f8f9fa;
+            border: 2px dashed #adb5bd;
+            border-top: 5px dashed #0366d6;
+            box-shadow: none;
+        }
+        .is-planned .timeline-date { color: #868e96; }
+        .tag-planned {
+            display: inline-block;
+            margin-left: 8px;
+            padding: 4px 10px;
+            font-size: 1.05em;
+            font-weight: bold;
+            color: #0366d6;
+            border: 2px dashed #0366d6;
+            border-radius: 4px;
+            vertical-align: top;
+        }
+
         /* === 列印專用樣式 === */
         @media print {
             @page { size: landscape; margin: 12mm; }
@@ -212,6 +235,7 @@
             #export-area { padding: 0; margin: 0; }
             .timeline-container { background: transparent; border: none; padding: 10px 0; margin-bottom: 0; }
             .timeline-content { border: 1px solid #ddd; border-top: 5px solid; box-shadow: none; }
+            .is-planned .timeline-content { border: 2px dashed #adb5bd; border-top: 5px dashed #0366d6; }
             
             * {
                 -webkit-print-color-adjust: exact !important;
@@ -234,7 +258,8 @@
         </div>
     </div>
     
-    <p>公司與氣象署合作案的整體推動狀況，以及各項子議題的辦理情形時程表。</p>
+    <p>公司與氣象署合作案的整體推動狀況，以及各項子議題的辦理情形時程表。<br>
+    <span class="update-note">更新日期：115/12/14｜虛線框為預定辦理事項</span></p>
 
     <div id="export-area">
         <div class="export-title">專案進度時序圖</div>
@@ -270,6 +295,7 @@
                         <span class="badge">整體推動</span>
                         <p>調度處簽呈總經理</p>
                         <div class="timeline-desc">📌 請綜研所依會議紀錄討論共識，持續辦理推動事宜</div>
+                        <div class="timeline-desc">📌 鍾所長指示規劃各議題之主協辦單位</div>
                     </div>
                 </div>
 
@@ -279,8 +305,8 @@
                     <div class="timeline-content">
                         <span class="badge">整體推動</span>
                         <p>綜研所簽呈總經理</p>
-                        <div class="timeline-desc">📌 規劃各議題之主協辦單位</div>
-                        <div class="timeline-desc">📌 請主政單位提供草案</div>
+                        <div class="timeline-desc">📌 請主政單位於 115/04/30 前提供草案</div>
+                        <div class="timeline-desc">📌 由綜研所彙整陳報董事長</div>
                     </div>
                 </div>
 
@@ -364,6 +390,105 @@
                     </div>
                 </div>
 
+                <!-- ===== 115/07 以後新增 ===== -->
+
+                <div class="timeline-item type-main">
+                    <div class="timeline-date">115/07/20</div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <span class="badge">整體推動</span>
+                        <p>提報董事長會前會</p>
+                        <div class="timeline-desc">📌 綜研所召開，張副所長主持</div>
+                        <div class="timeline-desc">📌 各議題主協辦單位確認彙整內容</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item type-main">
+                    <div class="timeline-date">115/10/21</div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <span class="badge">整體推動</span>
+                        <p>向總經理說明辦理進度</p>
+                        <div class="timeline-desc">📌 張副所長及周主任向總經理說明</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item type-main">
+                    <div class="timeline-date">115/11/03</div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <span class="badge">整體推動</span>
+                        <p>氣象資料應用與需求調查會議</p>
+                        <div class="timeline-desc">📌 黃專總主持，各單位說明應用現況及未來需求</div>
+                        <div class="timeline-desc">📌 需求彙整進 4 大議題，可視情況增加交流議題</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item type-main">
+                    <div class="timeline-date">115/11/19</div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <span class="badge">整體推動</span>
+                        <p>向總經理說明辦理情形</p>
+                        <div class="timeline-desc">📌 上午 8:30 於總經理室報告</div>
+                        <div class="timeline-desc">📌 黃專總、張副所長及周主任出席</div>
+                        <div class="timeline-desc">📌 總經理指示確認合作細節之執行可行性及必要性</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item type-main">
+                    <div class="timeline-date">115/11/19</div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <span class="badge">整體推動</span>
+                        <p>電話通知氣象署</p>
+                        <div class="timeline-desc">📌 下午以電話告知工作會議相關資訊</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item type-main">
+                    <div class="timeline-date">115/11/20</div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <span class="badge">整體推動</span>
+                        <p>Email 提供需求彙整資料</p>
+                        <div class="timeline-desc">📌 提供台電公司氣象需求彙整內容</div>
+                        <div class="timeline-desc">📌 預約雙方交流會議時間</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item type-main">
+                    <div class="timeline-date">115/12/09</div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <span class="badge">整體推動</span>
+                        <p>氣象署回覆</p>
+                        <div class="timeline-desc">📌 交流會議預訂 12/21 下午</div>
+                        <div class="timeline-desc">📌 書面回應資料待氣象署長官確認後提供</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item type-main">
+                    <div class="timeline-date">115/12/14</div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <span class="badge">整體推動</span>
+                        <p>氣象署回覆</p>
+                        <div class="timeline-desc">📌 書面回應資料預計 12/15 提供</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item type-main is-planned">
+                    <div class="timeline-date">115/12/21</div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <span class="badge">整體推動</span><span class="tag-planned">預定</span>
+                        <p>與中央氣象署資料應用需求工作會議</p>
+                        <div class="timeline-desc">📌 下午召開</div>
+                        <div class="timeline-desc">📌 氣象署同仁與本公司各單位討論氣象資料需求</div>
+                    </div>
+                </div>
+
             </div>
         </div>
     </div>
@@ -385,6 +510,15 @@
             議題四：綜研所主政（法務室、材料處等配合）
         </li>
         <li><b>115/03/17</b>｜綜研所簽呈總經理，請各主政單位於 115/04/30 前提供相關議題合作規畫草案，再由綜研所彙整陳報董事長。</li>
+        <li><b>115/07/20</b>｜綜研所召開「氣象署合作推動案提報董事長會前會」，由張志聲副所長主持，各議題主協辦單位確認各議題彙整內容。</li>
+        <li><b>115/10/21</b>｜張志聲副所長及周儷芬主任向總經理說明辦理進度。</li>
+        <li><b>115/11/03</b>｜綜研所召開「氣象資料應用與需求調查會議」，由黃銘宏專總主持，請各單位說明氣象資料應用現況及未來需求。專總指示將本次會議各單位需求彙整進 4 大議題，並可視情況增加交流議題。</li>
+        <li><b>115/11/19</b>｜上午 8:30 綜研所於總經理室向總經理說明辦理情形（黃銘宏專總、張志聲副所長及周儷芬主任出席）。總經理指示須實際確認與氣象署合作細節之執行可行性及必要性。</li>
+        <li><b>115/11/19</b>｜下午以電話通知氣象署有關工作會議之相關資訊。</li>
+        <li><b>115/11/20</b>｜以 Email 提供氣象署台電公司氣象需求資料彙整內容，並預約雙方會議交流時間。</li>
+        <li><b>115/12/09</b>｜氣象署回覆：1. 雙方交流會議時間預訂於 115/12/21 下午；2. 書面回應資料預計 12/14 經氣象署長官確認後提供台電公司。</li>
+        <li><b>115/12/14</b>｜氣象署回覆，書面回應資料預計於 115/12/15 提供。</li>
+        <li><b>115/12/21（預定）</b>｜下午召開「與中央氣象署資料應用需求工作會議」，由氣象署同仁與本公司各單位討論氣象資料相關需求。</li>
     </ul>
 
     <h3>📌 議題一：建立氣象觀測基礎設施與設立標準（綠色）</h3>
