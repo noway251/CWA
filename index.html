@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>氣象署合作案專案進度表</title>
+    <style>
+        body {
+            font-family: "Helvetica Neue", Helvetica, Arial, "PingFang TC", "黑體-繁", "Heiti TC", "微軟正黑體", sans-serif;
+            line-height: 1.6;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+            font-size: 18px;
+            /* 網頁底色改回預設白色 */
+            background-color: #ffffff;
+        }
+
+        /* 頁首與按鈕排版 */
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 2px solid #eaecef;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        h1 { margin: 0; border: none; padding: 0; }
+        h2 { margin-top: 30px; color: #0366d6; }
+        ul { padding-left: 20px; }
+        li { margin-bottom: 10px; }
+        .update-note { font-size: 0.85em; color: #6c757d; }
+
+        /* 切換按鈕樣式 */
+        .nav-btn {
+            background-color: #f1f8ff;
+            color: #0366d6;
+            border: 1px solid #c8e1ff;
+            padding: 10px 15px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            transition: 0.2s;
+        }
+        .nav-btn:hover { background-color: #dbedff; }
+
+        /* 橫向捲動的時間軸容器 */
+        .timeline-container {
+            width: 100%;
+            overflow-x: auto;
+            background-color: #EEEEEE; /* ★ 這裡改為您指定的 #EEEEEE 灰底 */
+            padding: 40px 20px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            margin-bottom: 30px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.02);
+            box-sizing: border-box;
+        }
+        /* 美化捲軸 */
+        .timeline-container::-webkit-scrollbar { height: 10px; }
+        .timeline-container::-webkit-scrollbar-thumb { background-color: #adb5bd; border-radius: 10px; }
+
+        .timeline-track {
+            display: flex;
+            position: relative;
+            min-width: max-content;
+        }
+        /* 貫穿時間軸的橫線 */
+        .timeline-track::before {
+            content: '';
+            position: absolute;
+            top: 59px; /* 對齊圓點中心 */
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #ced4da;
+            z-index: 1;
+        }
+
+        .timeline-item {
+            width: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-right: 25px;
+            z-index: 2;
+        }
+        .timeline-date {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #495057;
+            margin-bottom: 15px;
+        }
+        /* 時間節點圓圈 */
+        .timeline-dot {
+            width: 20px;
+            height: 20px;
+            background: #fff;
+            border: 4px solid #adb5bd;
+            border-radius: 50%;
+            margin-bottom: 20px;
+        }
+        /* 內容卡片 */
+        .timeline-content {
+            width: 100%;
+            background: #fff; /* ★ 卡片設為純白，在灰底上會很明顯 */
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            border-top: 5px solid #adb5bd;
+            text-align: left;
+            box-sizing: border-box;
+        }
+        .timeline-content p { margin: 0; font-weight: bold; font-size: 1em; }
+        .timeline-desc { font-size: 0.85em; color: #6c757d; margin-top: 8px; }
+
+        /* 類別標籤 */
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            color: #fff;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        /* 顏色設定 */
+        .type-main .timeline-dot { border-color: #0366d6; }
+        .type-main .timeline-content { border-top-color: #0366d6; }
+        .type-main .badge { background-color: #0366d6; }
+
+        .type-issue1 .timeline-dot { border-color: #28a745; }
+        .type-issue1 .timeline-content { border-top-color: #28a745; }
+        .type-issue1 .badge { background-color: #28a745; }
+
+        .type-issue23 .timeline-dot { border-color: #6f42c1; }
+        .type-issue23 .timeline-content { border-top-color: #6f42c1; }
+        .type-issue23 .badge { background-color: #6f42c1; }
+
+        .type-issue4 .timeline-dot { border-color: #fd7e14; }
+        .type-issue4 .timeline-content { border-top-color: #fd7e14; }
+        .type-issue4 .badge { background-color: #fd7e14; }
+
+        /* 預定（尚未發生）事項：虛線框，與已完成事項區隔 */
+        .is-planned .timeline-dot { border-style: dashed; }
+        .is-planned .timeline-content {
+            border-top-style: dashed;
+            background: #f8f9fa;
+            box-shadow: none;
+            outline: 1px dashed #adb5bd;
+        }
+        .is-planned .timeline-date { color: #868e96; }
+        .tag-planned {
+            display: inline-block;
+            margin-left: 6px;
+            padding: 2px 6px;
+            font-size: 0.75em;
+            font-weight: bold;
+            color: #0366d6;
+            border: 1px dashed #0366d6;
+            border-radius: 4px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-container">
+        <h1>氣象署合作案專案進度表</h1>
+        <a href="print.html" class="nav-btn">📄 切換至列印版 (雙行排版)</a>
+    </div>
+
+    <p>公司與氣象署合作案的整體推動狀況，以及各項子議題的辦理情形時程表。<br>
+    <span class="update-note">更新日期：115/12/14｜虛線框為預定辦理事項</span></p>
+
+    <h2>專案進度時序圖</h2>
+
+    <div class="timeline-container" id="timeline">
+        <div class="timeline-track">
+
+            <div class="timeline-item type-main">
+                <div class="timeline-date">114/11/06</div>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="badge">整體推動</span>
+                    <p>氣象署長拜會董事長</p>
+                    <div class="timeline-desc">呂署長表達雙方合作機會，調度處及綜研所列席</div>
+                </div>
+            </div>
+
+            <div class="timeline-item type-main">
+                <div class="timeline-date">114/12/18</div>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="badge">整體推動</span>
+                    <p>氣象署與台電公司合作交流會議</p>
+                    <div class="timeline-desc">氣象署邀請調度處進行應用需求交流會議（綜研所列席），會議就合作內容及方式列出 4 項議題</div>
+                </div>
+            </div>
+
+            <div class="timeline-item type-main">
+                <div class="timeline-date">115/01/26</div>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="badge">整體推動</span>
+                    <p>調度處簽呈總經理</p>
+                    <div class="timeline-desc">請綜研所依會議紀錄討論共識，持續辦理相關推動事宜；鍾所長指示規劃各議題之主協辦單位</div>
+                </div>
+            </div>
+
+            <div class="timeline-item type-main">
+                <div class="timeline-date">115/03/17</div>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="badge">整體推動</span>
+                    <p>綜研所簽呈總經理</p>
+                    <div class="timeline-desc">請各主政單位於 115/04/30 前提供合作規畫草案，由綜研所彙整陳報董事長</div>
+                </div>
+            </div>
+
+            <div class="timeline-item type-issue4">
+                <div class="timeline-date">115/04/20</div>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="badge">議題四</span>
+                    <p>綜研所召開討論會議</p>
+                    <div class="timeline-desc">會同法務室、材料處，探討合作模式及法規可行性</div>
+                </div>
+            </div>
+
+            <div class="timeline-item type-issue4">
+                <div class="timeline-date">115/04/26</div>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="badge">議題四</span>
+                    <p>會議紀錄簽准核定</p>
+                    <div class="timeline-desc">完成核定並會材料處及法務室</div>
+                </div>
+            </div>
+
+            <div class="timeline-item type-issue1">
+                <div class="timeline-date">115/04/30</div>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="badge">議題一</span>
+                    <p>開發處召開討論會議</p>
+                    <div class="timeline-desc">調度處、發電處、大甲溪電廠及綜研所出席</div>
+                </div>
+            </div>
+
+            <div class="timeline-item type-issue23">
+                <div class="timeline-date">115/05/04</div>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="badge">議題二&三</span>
+                    <p>調度處提供詳細說明</p>
+                    <div class="timeline-desc">考量傳輸與資安，建議將資料介接獨立為專項議題</div>
+                </div>
+            </div>
+
+            <div class="timeline-item type-issue1">
+                <div class="timeline-date">115/05/06</div>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="badge">議題一</span>
+                    <p>調度處提供文字說明</p>
+                    <div class="timeline-desc">主旨為推動「氣象量測基準之標準化」避免數據落差</div>
+                </div>
+            </div>
+
+            <div class="timeline-item type-issue1">
+                <div class="timeline-date">115/05/19</div>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="badge">議題一</span>
+                    <p>開發處行文再生處</p>
+                    <div class="timeline-desc">請其提供公司自有案場觀測相關規範及標準</div>
+                </div>
+            </div>
+
+            <div class="timeline-item type-issue1">
+                <div class="timeline-date">115/05/26</div>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="badge">議題一</span>
+                    <p>再生處回文說明</p>
+                    <div class="timeline-desc">釐清自有設備僅供運轉參考，並非基礎觀測設施</div>
+                </div>
+            </div>
+
+            <div class="timeline-item type-issue1">
+                <div class="timeline-date">115/05/28</div>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="badge">議題一</span>
+                    <p>開發處行文綜研所</p>
+                    <div class="timeline-desc">建請洽氣象署訂定標準，並盤點雷達站設置地點</div>
+                </div>
+            </div>
+
+            <!-- ===== 115/07 以後新增 ===== -->
+
+            <div class="timeline-item type-main">
+                <div class="timeline-date">115/07/20</div>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="badge">整體推動</span>
+                    <p>提報董事長會前會</p>
+                    <div class="timeline-desc">綜研所召開，張副所長主持；各議題主協辦單位確認彙整內容</div>
+                </div>
+            </div>
+
+            <div class="timeline-item type-main">
+                <div class="timeline-date">115/10/21</div>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="badge">整體推動</span>
+                    <p>向總經理說明辦理進度</p>
+                    <div class="timeline-desc">張副所長及周主任向總經理說明</div>
+                </div>
+            </div>
+
+            <div class="timeline-item type-main">
+                <div class="timeline-date">115/11/03</div>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="badge">整體推動</span>
+                    <p>氣象資料應用與需求調查會議</p>
+                    <div class="timeline-desc">黃專總主持；各單位需求彙整進 4 大議題，並可視情況增加交流議題</div>
+                </div>
+            </div>
+
+            <div class="timeline-item type-main">
+                <div class="timeline-date">115/11/19</div>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="badge">整體推動</span>
+                    <p>向總經理說明辦理情形</p>
+                    <div class="timeline-desc">上午 8:30 於總經理室報告；總經理指示須實際確認合作細節之執行可行性及必要性</div>
+                </div>
+            </div>
+
+            <div class="timeline-item type-main">
+                <div class="timeline-date">115/11/19</div>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="badge">整體推動</span>
+                    <p>電話通知氣象署</p>
+                    <div class="timeline-desc">下午以電話告知氣象署工作會議相關資訊</div>
+                </div>
+            </div>
+
+            <div class="timeline-item type-main">
+                <div class="timeline-date">115/11/20</div>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="badge">整體推動</span>
+                    <p>Email 提供需求彙整資料</p>
+                    <div class="timeline-desc">提供台電公司氣象需求彙整內容，並預約雙方交流會議時間</div>
+                </div>
+            </div>
+
+            <div class="timeline-item type-main">
+                <div class="timeline-date">115/12/09</div>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="badge">整體推動</span>
+                    <p>氣象署回覆</p>
+                    <div class="timeline-desc">交流會議預訂 12/21 下午；書面回應資料待氣象署長官確認後提供</div>
+                </div>
+            </div>
+
+            <div class="timeline-item type-main">
+                <div class="timeline-date">115/12/14</div>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="badge">整體推動</span>
+                    <p>氣象署回覆</p>
+                    <div class="timeline-desc">書面回應資料預計 12/15 提供</div>
+                </div>
+            </div>
+
+            <div class="timeline-item type-main is-planned">
+                <div class="timeline-date">115/12/21</div>
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="badge">整體推動</span><span class="tag-planned">預定</span>
+                    <p>與中央氣象署資料應用需求工作會議</p>
+                    <div class="timeline-desc">下午召開，氣象署同仁與本公司各單位討論氣象資料需求</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <h2>詳細進度時程紀錄</h2>
+
+    <h3>📌 整體推動進程（藍色）</h3>
+    <ul>
+        <li><b>114/11/06</b>｜氣象署呂署長拜會董事長（調度處及綜研所列席），表達雙方合作機會。</li>
+        <li><b>114/12/18</b>｜氣象署邀請調度處進行應用需求交流會議（綜研所列席），會議就合作內容及方式列出 4 項議題：<br>
+            議題一、建立氣象觀測基礎設施與設立標準<br>
+            議題二、整合觀測、預報資料與交流氣象預報技術<br>
+            議題三、客製化極短期天氣預報與預警服務<br>
+            議題四、合作方式與行政法規研議
+        </li>
+        <li><b>115/01/26</b>｜調度處簽呈總經理，請綜研所依會議紀錄討論共識，持續辦理相關推動事宜。鍾所長指示規劃各議題之主協辦單位：<br>
+            議題一：開發處主政（調度處、大甲溪電廠、綜研所等配合）<br>
+            議題二：調度處主政（再生能源處、綜研所等配合）<br>
+            議題三：調度處主政（資訊處、綜研所等配合）<br>
+            議題四：綜研所主政（法務室、材料處等配合）
+        </li>
+        <li><b>115/03/17</b>｜綜研所簽呈總經理，請各主政單位於 115/04/30 前提供相關議題合作規畫草案，再由綜研所彙整陳報董事長。</li>
+        <li><b>115/07/20</b>｜綜研所召開「氣象署合作推動案提報董事長會前會」，由張志聲副所長主持，各議題主協辦單位確認各議題彙整內容。</li>
+        <li><b>115/10/21</b>｜張志聲副所長及周儷芬主任向總經理說明辦理進度。</li>
+        <li><b>115/11/03</b>｜綜研所召開「氣象資料應用與需求調查會議」，由黃銘宏專總主持，請各單位說明氣象資料應用現況及未來需求。專總指示將本次會議各單位需求彙整進 4 大議題，並可視情況增加交流議題。</li>
+        <li><b>115/11/19</b>｜上午 8:30 綜研所於總經理室向總經理說明辦理情形（黃銘宏專總、張志聲副所長及周儷芬主任出席）。總經理指示須實際確認與氣象署合作細節之執行可行性及必要性。</li>
+        <li><b>115/11/19</b>｜下午以電話通知氣象署有關工作會議之相關資訊。</li>
+        <li><b>115/11/20</b>｜以 Email 提供氣象署台電公司氣象需求資料彙整內容，並預約雙方會議交流時間。</li>
+        <li><b>115/12/09</b>｜氣象署回覆：1. 雙方交流會議時間預訂於 115/12/21 下午；2. 書面回應資料預計 12/14 經氣象署長官確認後提供台電公司。</li>
+        <li><b>115/12/14</b>｜氣象署回覆，書面回應資料預計於 115/12/15 提供。</li>
+        <li><b>115/12/21（預定）</b>｜下午召開「與中央氣象署資料應用需求工作會議」，由氣象署同仁與本公司各單位討論氣象資料相關需求。</li>
+    </ul>
+
+    <h3>📌 議題一：建立氣象觀測基礎設施與設立標準（綠色）</h3>
+    <ul>
+        <li><b>115/04/30</b>｜開發處召開討論會議（出席單位：調度處、發電處、大甲溪電廠及綜研所）。</li>
+        <li><b>115/05/06</b>｜調度處會後提供文字說明：有關建立觀測規範及標準項目一案，調度處表示現行「再生能源發電系統併聯技術要點」雖規定業者須傳送風速及日輻射量等觀測資料，卻未明訂量測標準，極易導致數據基準落差。此議題主旨在於推動「氣象量測基準之標準化」，判斷共享之數據是否適用於特定之評估或預測模型。</li>
+        <li><b>115/05/19</b>｜開發處行文再生處，請再生處提供公司自有案場日照及風力項目觀測相關規範及標準。</li>
+        <li><b>115/05/26</b>｜再生處回文：公司自有案場雖設有日照計及風速計等設備，但目的為蒐集案場所在地之環境資料，以供機組運轉參考比對，並非建立氣象觀測基礎設施。</li>
+        <li><b>115/05/28</b>｜開發處行文綜研所，彙整再生處有關氣象觀測資料意見，並盤點公司各單位亦無測站相關規範標準，後續建請洽氣象署協助訂定標準；另彙整大甲溪電廠初步盤點可設置移動式雷達站之地點。</li>
+    </ul>
+
+    <h3>📌 議題二 & 三：資料整合交流與客製化預報服務（紫色）</h3>
+    <ul>
+        <li><b>115/05/04</b>｜調度處就議題二及三提供規劃、需求及建立等詳細說明文件。考量資料對接涉及大量資料傳輸、通訊架構及內部 DMZ 隔離等需求，建議將資料介接、通訊協議及資安防護等內容獨立為專項議題。</li>
+    </ul>
+
+    <h3>📌 議題四：合作方式與行政法規研議（橘色）</h3>
+    <ul>
+        <li><b>115/04/20</b>｜綜研所召開討論會議（出席單位：材料處及法務室），就各合作模式可行性進行討論。</li>
+        <li><b>115/04/26</b>｜會議紀錄簽准核定，並會材料處及法務室。</li>
+    </ul>
+
+    <script>
+        // 時間軸項目變多，開啟頁面時自動捲到最右端，直接看到最新進度
+        window.addEventListener('load', function () {
+            var tl = document.getElementById('timeline');
+            if (tl) { tl.scrollLeft = tl.scrollWidth; }
+        });
+    </script>
+
+</body>
+</html>
